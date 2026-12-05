@@ -59,48 +59,50 @@ const ResultsDisplay = ({ data, onBack }) => {
     <div className="min-h-screen bg-slate-50/70 flex flex-col font-sans text-slate-800">
       
       {/* ── Official SEMI Header ────────────────────────────────────────────── */}
-      <header className="bg-gradient-to-r from-[#0b3c8f] via-[#093278] to-[#062459] text-white py-4 px-6 sm:px-10 shadow-md border-b border-blue-900/40 print:hidden">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-4 text-left">
-            <div className="w-14 h-14 bg-white rounded-2xl p-1.5 shadow-lg flex items-center justify-center shrink-0 border border-white/20">
+      <header className="bg-gradient-to-r from-[#0b3c8f] via-[#093278] to-[#062459] text-white py-3 sm:py-4 px-4 sm:px-10 shadow-md border-b border-blue-900/40 print:hidden">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 text-center sm:text-left justify-center sm:justify-start w-full sm:w-auto">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white rounded-2xl p-1.5 shadow-lg flex items-center justify-center shrink-0 border border-white/20">
               <img src={semiLogo} alt="SEMI Logo" className="w-full h-full object-contain" />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-black tracking-wide leading-tight uppercase">
+              <h1 className="text-base sm:text-xl font-black tracking-wide leading-tight uppercase">
                 Society for Emergency Medicine India
               </h1>
-              <p className="text-xs text-blue-200 font-semibold mt-0.5">
+              <p className="text-[10px] sm:text-xs text-blue-200 font-semibold mt-0.5">
                 Full Member of International Federation for Emergency Medicine (IFEM)
               </p>
-              <p className="text-[10px] text-blue-300/80 font-medium">
+              <p className="text-[9px] sm:text-[10px] text-blue-300/80 font-medium hidden sm:block">
                 Leading Emergency Care Excellence Since 1999 • Regd. No. 3602/2000
               </p>
             </div>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-blue-100">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-white/15 text-[11px] sm:text-xs font-bold text-blue-100">
+            <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
             Official Examination & Evaluation Portal
           </div>
         </div>
       </header>
 
       {/* ── Main Scorecard Container ────────────────────────────────────────── */}
-      <main className="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-8 space-y-6">
+      <main className="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
         
         {/* Action Toolbar */}
-        <div className="flex justify-between items-center print:hidden">
+        <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5 sm:gap-4 print:hidden">
           <button 
+            type="button"
             onClick={onBack}
-            className="px-4 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-blue-700 font-extrabold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2 hover:bg-slate-50 cursor-pointer"
+            className="px-4 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-blue-700 font-extrabold text-xs rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 hover:bg-slate-50 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Search
           </button>
           
           <button
+            type="button"
             onClick={() => window.print()}
-            className="px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+            className="px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
           >
             <Printer className="w-4 h-4" />
             Print Official Scorecard
@@ -108,7 +110,7 @@ const ResultsDisplay = ({ data, onBack }) => {
         </div>
 
         {/* Official Scorecard Paper Card */}
-        <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200 p-6 sm:p-10 space-y-8 text-left relative overflow-hidden">
+        <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200 p-4 sm:p-8 md:p-10 space-y-6 sm:space-y-8 text-left relative overflow-hidden">
           
           {/* Header Banner */}
           <div className="text-center border-b border-slate-150 pb-8 space-y-2">

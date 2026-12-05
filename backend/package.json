@@ -13,7 +13,7 @@
     "migrate:create": "ts-node scripts/create-migration.ts",
     "migrate:down": "ts-node scripts/rollback-migration.ts",
     "backup": "ts-node scripts/backup.ts",
-    "test": "jest"
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -38,11 +38,11 @@
     "pdf-parse": "^1.1.4",
     "razorpay": "^2.9.6",
     "response-time": "^2.3.2",
+    "socket.io": "^4.8.1",
     "uuid": "^14.0.0",
     "uuidv4": "^6.2.13",
     "xlsx": "^0.18.5",
-    "zod": "^4.4.3",
-    "socket.io": "^4.8.1"
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -56,9 +56,12 @@
     "@types/nodemailer": "^8.0.0",
     "@types/pdf-parse": "^1.1.5",
     "@types/response-time": "^2.3.8",
+    "@types/supertest": "^7.2.1",
     "@types/uuid": "^10.0.0",
     "nodemon": "^3.1.14",
+    "supertest": "^7.3.2",
     "ts-node": "^10.9.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import apiClient from '../../../api/apiClient';
 import academicService from '../../../api/academic';
+import AcademyBankTransfers from './AcademyBankTransfers';
 import instituteService from '../../../api/institutes';
 import revaluationService from '../../../api/revaluation';
 import examService from '../../../api/exams';
@@ -334,6 +335,7 @@ const AcademyRemittance = () => {
 
   return (
     <div className="space-y-8 text-left font-sans animate-in fade-in duration-300 pb-12">
+      <AcademyBankTransfers />
       
       {/* ── Top Header & KPI Summary Banner ──────────────────────────────────── */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-8 rounded-3xl border border-slate-800 shadow-2xl relative overflow-hidden text-white">

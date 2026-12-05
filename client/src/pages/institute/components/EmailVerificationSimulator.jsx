@@ -1,11 +1,15 @@
 import { Mail } from 'lucide-react';
 
-const loginUrl = `${window.location.origin}/institute/login`;
+const getLoginUrl = () => {
+  const base = import.meta.env.BASE_URL || '/';
+  const cleanBase = base.endsWith('/') ? base.slice(0, -1) : base;
+  return `${window.location.origin}${cleanBase}/institute/login`;
+};
 
 const EmailVerificationSimulator = ({ user }) => {
   return (
-    <div className="max-w-xl mx-auto w-full space-y-6 text-left animate-in fade-in duration-200">
-      <div className="bg-white border border-gray-200/80 rounded-3xl p-8 sm:p-10 shadow-xl text-center space-y-6">
+    <div className="max-w-xl mx-auto w-full space-y-5 sm:space-y-6 text-left animate-in fade-in duration-200">
+      <div className="bg-white border border-gray-200/80 rounded-2xl sm:rounded-3xl p-5 sm:p-10 shadow-xl text-center space-y-5 sm:space-y-6">
         <div className="mx-auto w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center shadow-inner border border-blue-100">
           <Mail className="w-8 h-8 text-blue-600 animate-bounce" />
         </div>
@@ -21,7 +25,7 @@ const EmailVerificationSimulator = ({ user }) => {
         <div className="bg-blue-50/50 border border-blue-100/80 rounded-2xl p-6 text-xs text-blue-900 font-bold leading-relaxed space-y-4">
           <span className="text-[10px] uppercase font-black tracking-wider text-blue-600 block">Next Steps</span>
           <p className="text-left leading-relaxed text-blue-800 font-medium">
-            Please check your inbox for a verification email. Click the verify button in that email. Once verified, you can proceed to the login page: <a href={loginUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline font-bold break-all hover:text-blue-700">{loginUrl}</a>
+            Please check your inbox for a verification email. Click the verify button in that email. Once verified, you can proceed to the login page: <a href={getLoginUrl()} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline font-bold break-all hover:text-blue-700">{getLoginUrl()}</a>
           </p>
         </div>
 

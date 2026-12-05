@@ -42,11 +42,11 @@ const ResetPassword = ({ setCurrentStep, setErrorBanner, setSuccessBanner }) => 
   };
 
   return (
-    <div className="max-w-xl mx-auto w-full bg-white rounded-3xl shadow-xl border border-gray-100 p-8 sm:p-10 text-left animate-in fade-in duration-200">
+    <div className="max-w-xl mx-auto w-full bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-gray-100 p-5 sm:p-8 md:p-10 text-left animate-in fade-in duration-200">
       <button 
         type="button"
         onClick={() => setCurrentStep('forgot_password')}
-        className="mb-6 flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-gray-600 transition-colors uppercase tracking-wider"
+        className="mb-5 sm:mb-6 flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-gray-600 transition-colors uppercase tracking-wider cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Forgot Password

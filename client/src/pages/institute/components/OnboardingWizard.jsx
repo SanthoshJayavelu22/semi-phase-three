@@ -24,7 +24,8 @@ const OnboardingWizard = ({
   handleWizardNext,
   handleWizardBack,
   handleApplicationSubmit,
-  applicationSubmitting
+  applicationSubmitting,
+  setBankTransferData
 }) => {
   return (
     <div className="max-w-4xl mx-auto w-full space-y-8 animate-in fade-in duration-200">
@@ -67,6 +68,7 @@ const OnboardingWizard = ({
           setUploadProgress={setUploadProgress} 
           paymentComplete={paymentComplete} 
           paymentDetails={paymentDetails} 
+          setBankTransferData={setBankTransferData}
         />
       )}
 

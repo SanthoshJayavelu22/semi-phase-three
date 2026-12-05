@@ -14,6 +14,7 @@ import { Marksheet } from '../models/marksheetModel';
 import { RevaluationRequest } from '../models/revaluationRequestModel';
 import { Remittance } from '../models/remittanceModel';
 import { FeeRecord } from '../models/feeRecordModel';
+import { BankTransfer } from '../models/bankTransferModel';
 
 dotenv.config();
 
@@ -72,6 +73,13 @@ export const seedAllData = async (options: { force?: boolean } = {}) => {
       {
         email: 'pending@manipal.com',
         name: 'Manipal Emergency Academy',
+        password: defaultPasswordHash,
+        role: 'institute',
+        isEmailVerified: true,
+      },
+      {
+        email: 'paymentpending@semi.org.in',
+        name: 'KIMS Emergency Training Centre',
         password: defaultPasswordHash,
         role: 'institute',
         isEmailVerified: true,
@@ -1519,6 +1527,71 @@ export const seedAllData = async (options: { force?: boolean } = {}) => {
       }
     }
 
+    // ──────────────────────────────────────────────────────────────────────────
+    // 11. BANK TRANSFERS (NEFT / IMPS)
+    // ──────────────────────────────────────────────────────────────────────────
+    console.log('  -> Seeding Bank Transfers...');
+    const apolloUser = usersMap['apollo'];
+    const apolloInst = institutesMap['apollo'];
+    const adminUser = usersMap['superadmin'];
+
+    if (apolloUser && apolloInst) {
+      const bankTransfersToSeed = [
+        {
+          paymentType: 'institute_onboarding',
+          institute: apolloInst._id,
+          submittedBy: apolloUser._id,
+          paymentMode: 'NEFT',
+          utrNumber: 'SBINR1202612030001',
+          paymentDate: new Date(),
+          amount: 250000,
+          screenshotUrl: DUMMY_DOC,
+          remarks: 'Inspection fee NEFT transfer',
+          status: 'Pending',
+        },
+        {
+          paymentType: 'student_remittance',
+          institute: apolloInst._id,
+          submittedBy: apolloUser._id,
+          paymentMode: 'IMPS',
+          utrNumber: 'IMPS202612030002',
+          paymentDate: new Date(Date.now() - 86400000),
+          amount: 50000,
+          screenshotUrl: DUMMY_DOC,
+          remarks: 'Student batch remittance',
+          status: 'Verified',
+          verifiedBy: adminUser?._id,
+          verifiedAt: new Date(),
+        },
+        {
+          paymentType: 'exam_fee',
+          institute: apolloInst._id,
+          submittedBy: apolloUser._id,
+          paymentMode: 'NEFT',
+          utrNumber: 'NEFT202612030003',
+          paymentDate: new Date(Date.now() - 2 * 86400000),
+          amount: 15000,
+          screenshotUrl: DUMMY_DOC,
+          remarks: 'Exam fee transfer',
+          status: 'Rejected',
+          verifiedBy: adminUser?._id,
+          verifiedAt: new Date(),
+          rejectionReason: 'Screenshot unclear / UTR mismatch',
+        },
+      ];
+
+      for (const bt of bankTransfersToSeed) {
+        const exists = await BankTransfer.findOne({ utrNumber: bt.utrNumber });
+        if (!exists || options.force) {
+          await BankTransfer.findOneAndUpdate(
+            { utrNumber: bt.utrNumber },
+            bt,
+            { upsert: true, new: true }
+          );
+        }
+      }
+    }
+
     console.log('');
     console.log('═══════════════════════════════════════════════════════════════════');
     console.log('🎉 SEED COMPLETED SUCCESSFULLY!');
@@ -1537,6 +1610,10 @@ export const seedAllData = async (options: { force?: boolean } = {}) => {
     console.log('');
     console.log('INSTITUTE PORTAL (PENDING REVIEW):');
     console.log('  Email:    pending@manipal.com');
+    console.log('  Password: Institute123!');
+    console.log('');
+    console.log('INSTITUTE PORTAL (PAYMENT PENDING - STEP 4):');
+    console.log('  Email:    paymentpending@semi.org.in');
     console.log('  Password: Institute123!');
     console.log('');
     console.log('PUBLIC RESULT LOOKUP:');

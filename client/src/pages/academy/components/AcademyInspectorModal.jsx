@@ -5,6 +5,7 @@ import {
   BarChart3, FileSignature
 } from 'lucide-react';
 import { getUploadUrl } from '../../../api/apiClient';
+import bankTransferService from '../../../api/bankTransfer';
 
 const AcademyInspectorModal = ({
   selectedApp,
@@ -26,6 +27,59 @@ const AcademyInspectorModal = ({
   // `isVerifyingPayment` is only a short transient visual state so pending
   // applications surface a quick "checking" step before the real status.
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(() => Boolean(selectedApp?.id && !selectedApp.paymentComplete));
+  const [bankTransfer, setBankTransfer] = useState(null);
+  const [verifyingAction, setVerifyingAction] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchTransfer = async () => {
+      if (!selectedApp?.id) return;
+      try {
+        const res = await bankTransferService.listAll({ paymentType: 'institute_onboarding' });
+        const list = res.data?.data || res.data || [];
+        const appEmail = (selectedApp.email || selectedApp.form?.emailAddress || selectedApp.emailAddress || '').toLowerCase();
+        const match = Array.isArray(list)
+          ? list.find(
+              (t) =>
+                (t.institute && String(t.institute?._id || t.institute) === String(selectedApp.id)) ||
+                (appEmail &&
+                  ((t.institute?.emailAddress || '').toLowerCase() === appEmail ||
+                    (t.submittedBy?.email || '').toLowerCase() === appEmail))
+            )
+          : null;
+        if (mounted) setBankTransfer(match || null);
+      } catch {
+        // ignore
+      }
+    };
+    fetchTransfer();
+    return () => {
+      mounted = false;
+    };
+  }, [selectedApp?.id]);
+
+  const handleVerifyBankTransfer = async (status) => {
+    if (!bankTransfer?._id) return;
+    setVerifyingAction(true);
+    try {
+      await bankTransferService.verify(bankTransfer._id, { status });
+      setBankTransfer((prev) => (prev ? { ...prev, status } : prev));
+      if (status === 'Verified' && setSelectedApp) {
+        setSelectedApp((prev) =>
+          prev
+            ? {
+                ...prev,
+                paymentComplete: true,
+                paymentStatus: 'Completed',
+                transactionId: bankTransfer.utrNumber,
+              }
+            : prev
+        );
+      }
+    } finally {
+      setVerifyingAction(false);
+    }
+  };
 
   useEffect(() => {
     if (!isVerifyingPayment) return;
@@ -163,6 +217,46 @@ const AcademyInspectorModal = ({
             <div className="bg-blue-50/60 border border-blue-200 rounded-xl p-4 flex items-center gap-3">
               <Loader2 className="w-5 h-5 text-blue-500 animate-spin" />
               <p className="text-xs font-medium text-blue-700">Verifying payment status...</p>
+            </div>
+          ) : bankTransfer ? (
+            <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
+                    <CreditCard className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-amber-900">
+                      Bank Transfer Submitted ({bankTransfer.paymentMode}) — {bankTransfer.status}
+                    </p>
+                    <p className="text-[11px] text-amber-800 font-medium">
+                      UTR: <span className="font-mono font-bold">{bankTransfer.utrNumber}</span> • Amount: ₹
+                      {Number(bankTransfer.amount).toLocaleString('en-IN')} • Date:{' '}
+                      {bankTransfer.paymentDate ? new Date(bankTransfer.paymentDate).toLocaleDateString('en-IN') : ''}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={getDocUrl(bankTransfer.screenshotUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 bg-white border border-amber-300 text-amber-900 rounded-lg text-[11px] font-bold hover:bg-amber-100 flex items-center gap-1"
+                  >
+                    <Eye className="w-3.5 h-3.5" /> View Screenshot
+                  </a>
+                  {bankTransfer.status === 'Pending' && (
+                    <button
+                      type="button"
+                      disabled={verifyingAction}
+                      onClick={() => handleVerifyBankTransfer('Verified')}
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-60"
+                    >
+                      {verifyingAction ? 'Verifying...' : 'Verify Payment'}
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           ) : (
             <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">

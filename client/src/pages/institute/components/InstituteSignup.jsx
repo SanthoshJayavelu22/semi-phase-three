@@ -16,19 +16,20 @@ const InstituteSignup = ({ regForm, setRegForm, handleRegisterSubmit, setCurrent
   };
 
   return (
-    <div className="max-w-xl mx-auto w-full bg-white rounded-3xl shadow-xl border border-gray-100 p-8 sm:p-10 text-left animate-in fade-in duration-200">
+    <div className="max-w-xl mx-auto w-full bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-gray-100 p-5 sm:p-8 md:p-10 text-left animate-in fade-in duration-200">
       <button 
+        type="button"
         onClick={() => setCurrentStep('welcome')}
-        className="mb-6 flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-gray-600 transition-colors uppercase tracking-wider"
+        className="mb-5 sm:mb-6 flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-gray-600 transition-colors uppercase tracking-wider cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Welcome
       </button>
 
-      <div className="text-center mb-8">
+      <div className="text-center mb-6 sm:mb-8">
         <span className="text-[10px] font-black uppercase text-blue-600 tracking-wider">Institution Setup</span>
-        <h2 className="text-2xl font-extrabold text-gray-900 mt-2">Create Institutional Account</h2>
-        <p className="text-sm text-gray-500 mt-1">Register credentials to initiate onboarding</p>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 mt-1 sm:mt-2">Create Institutional Account</h2>
+        <p className="text-xs sm:text-sm text-gray-500 mt-1">Register credentials to initiate onboarding</p>
       </div>
 
       <form onSubmit={onSubmit} className="space-y-5">
@@ -136,7 +137,7 @@ const InstituteSignup = ({ regForm, setRegForm, handleRegisterSubmit, setCurrent
         <button
           type="submit"
           disabled={registerLoading}
-          className="w-full py-4 mt-2 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 transition-colors shadow-md text-sm uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full py-3.5 sm:py-4 mt-2 bg-blue-600 text-white font-bold rounded-xl sm:rounded-2xl hover:bg-blue-700 transition-colors shadow-md text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer active:scale-[0.99]"
         >
           {registerLoading ? (
             <Loader2 className="w-5 h-5 animate-spin" />

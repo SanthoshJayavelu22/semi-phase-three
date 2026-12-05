@@ -8,23 +8,23 @@ const AcademyLogin = ({ loginForm, setLoginForm, errorMsg, handleLogin }) => {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="min-h-[70vh] flex flex-col justify-center items-center py-6 px-4">
-      <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-gray-100 p-8 sm:p-10 text-center relative overflow-hidden animate-in fade-in zoom-in-95 duration-300">
+    <div className="min-h-[70vh] flex flex-col justify-center items-center py-4 sm:py-6 px-3 sm:px-4">
+      <div className="max-w-md w-full bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-gray-100 p-6 sm:p-10 text-center relative overflow-hidden animate-in fade-in zoom-in-95 duration-300">
         
         {/* Glow Effects */}
         <div className="absolute -top-16 -left-16 w-32 h-32 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute -bottom-16 -right-16 w-32 h-32 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
         
-        <div className="mb-6 flex justify-center">
-          <div className="bg-gradient-to-tr from-blue-500/10 to-indigo-500/10 border border-blue-500/20 p-3 rounded-2xl shadow-inner">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-black text-sm shadow-md">
+        <div className="mb-5 sm:mb-6 flex justify-center">
+          <div className="bg-gradient-to-tr from-blue-500/10 to-indigo-500/10 border border-blue-500/20 p-2.5 sm:p-3 rounded-2xl shadow-inner">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-black text-sm shadow-md">
               SE
             </div>
           </div>
         </div>
         
-        <h2 className="text-2xl font-black text-gray-900 tracking-tight">Academics Board</h2>
-        <p className="text-xs text-gray-500 mt-1.5 font-semibold">Authorized governance portal entry</p>
+        <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Academics Board</h2>
+        <p className="text-xs text-gray-500 mt-1 sm:mt-1.5 font-semibold">Authorized governance portal entry</p>
 
         {errorMsg && (
           <div className="my-5 bg-red-100 border-2 border-red-400 p-4 rounded-xl text-left text-sm font-bold text-red-700 shadow-md leading-relaxed">

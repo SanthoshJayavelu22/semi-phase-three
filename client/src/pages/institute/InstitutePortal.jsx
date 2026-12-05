@@ -15,6 +15,7 @@ import { PaymentStatusChecker } from '../../Components/PaymentStatusChecker';
 import academicService from '../../api/academic';
 import examService from '../../api/exams';
 import { initiateRazorpayPayment } from '../../utils/razorpay';
+import bankTransferService from '../../api/bankTransfer';
 
 import WelcomeLanding from './components/WelcomeLanding';
 import InstituteLogin from './components/InstituteLogin';
@@ -122,14 +123,21 @@ const InstitutePortal = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Helper to normalize path by stripping /academics if present
+  const normalizePath = (path) => {
+    return (path || '').replace(/^\/academics/, '') || '/';
+  };
+
   // --- STATE MANAGEMENT ---
   const [currentStep, setCurrentStepState] = useState(() => {
-    return ROUTE_STEPS[window.location.pathname] || 'welcome';
+    const cleanPath = (window.location.pathname || '').replace(/^\/academics/, '') || '/';
+    return ROUTE_STEPS[cleanPath] || 'welcome';
   });
   
   const setCurrentStep = useCallback((step) => {
     const route = STEP_ROUTES[step] || '/institute';
-    const targetIsErp = ROUTE_STEPS[window.location.pathname] === 'active_erp';
+    const cleanPath = (window.location.pathname || '').replace(/^\/academics/, '') || '/';
+    const targetIsErp = ROUTE_STEPS[cleanPath] === 'active_erp';
     if (step === 'active_erp' && targetIsErp) {
       setCurrentStepState('active_erp');
       return;
@@ -150,6 +158,7 @@ const InstitutePortal = () => {
   const [successBanner, setSuccessBanner] = useState(null);
   const [confirmConfig, setConfirmConfig] = useState(null);
   const [applicationSubmitting, setApplicationSubmitting] = useState(false);
+  const [bankTransferData, setBankTransferData] = useState(null);
 
   // Form inputs for registration
   const [regForm, setRegForm] = useState({
@@ -581,9 +590,12 @@ const InstitutePortal = () => {
         if (localStorage.getItem('semi_institute_data') !== freshDataStr) {
           localStorage.setItem('semi_institute_data', freshDataStr);
         }
+        return app;
       }
+      return null;
     } catch (err) {
       console.warn('Failed to fetch user application from API:', err);
+      return null;
     }
   }, [setCurrentStep, fetchERPData, currentStep]);
 
@@ -731,8 +743,11 @@ const InstitutePortal = () => {
       const token = localStorage.getItem('token') || localStorage.getItem('semi_token') || localStorage.getItem('semi_institute_token');
       if (token) {
         try {
-          await fetchERPData();
-          await fetchApplication();
+          const appData = await fetchApplication();
+          // Only fetch ERP data (students, exams, batches) if institute application is Approved
+          if (appData?.status === 'Approved' || currentStep === 'active_erp') {
+            await fetchERPData();
+          }
         } catch (err) {
           console.warn('Failed to fetch application:', err);
         }
@@ -1528,7 +1543,7 @@ const handleVerifyEmail = useCallback(async (tokenArg) => {
       return;
     }
 
-    // If payment already complete and checkbox is ticked: submit directly on single click
+    // If payment already complete (Razorpay or Bank Transfer submitted) and checkbox is ticked: submit directly
     if (paymentComplete) {
       setApplicationSubmitting(true);
       try {
@@ -1541,143 +1556,36 @@ const handleVerifyEmail = useCallback(async (tokenArg) => {
       return;
     }
 
-    // Payment not done yet — initiate Razorpay, then auto-submit on success
+    // Validate Bank Transfer details & screenshot, then submit both payment + application together
+    if (
+      !bankTransferData?.utrNumber?.trim() ||
+      !bankTransferData?.paymentDate ||
+      !bankTransferData?.amount ||
+      !bankTransferData?.screenshot
+    ) {
+      setErrorBanner('⚠️ Please enter your NEFT/IMPS payment details and upload the transaction screenshot before submitting.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     setApplicationSubmitting(true);
     try {
-      const orderRes = await instituteService.createPaymentOrder();
-      const orderData = extractData(orderRes);
-
-      if (!orderData || !orderData.orderId) {
-        throw new Error('Failed to create payment order from server.');
+      const btFormData = new FormData();
+      btFormData.append('paymentType', 'institute_onboarding');
+      btFormData.append('paymentMode', bankTransferData.paymentMode || 'NEFT');
+      btFormData.append('utrNumber', bankTransferData.utrNumber.trim());
+      btFormData.append('paymentDate', bankTransferData.paymentDate);
+      btFormData.append('amount', bankTransferData.amount);
+      if (bankTransferData.remarks?.trim()) {
+        btFormData.append('remarks', bankTransferData.remarks.trim());
       }
+      btFormData.append('screenshot', bankTransferData.screenshot);
 
-      await initiateRazorpayPayment({
-        orderId: orderData.orderId,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        keyId: orderData.keyId,
-        name: 'Semi Phase 3 Institute Onboarding',
-        description: 'Inspection & Onboarding Fee',
-        paymentType: 'institute',
-        prefill: {
-          name: appForm.hodName,
-          email: user?.email || '',
-        },
-        onSuccess: async (response) => {
-          try {
-            setApplicationSubmitting(true);
-            console.log('✅ Payment success, verifying with backend...', response);
-
-            const verifyRes = await instituteService.verifyPayment({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            });
-            const verifyData = extractData(verifyRes);
-            console.log('✅ Verification response:', verifyData);
-
-            if (verifyData && verifyData.paymentStatus === 'Completed') {
-              const newPaymentData = {
-                razorpayOrderId: response.razorpay_order_id,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-              };
-              setPaymentVerificationData(newPaymentData);
-
-              const feeDetails = {
-                receiptNumber: verifyData.receiptNumber || 'REC-' + Date.now(),
-                transactionId: verifyData.paymentId || response.razorpay_payment_id,
-                amount: '₹2,50,000.00',
-                date: new Date().toLocaleString(),
-                status: 'Success'
-              };
-
-              setPaymentComplete(true);
-              setPaymentDetails(feeDetails);
-              setShowPaymentChecker(false);
-
-              setUploadedDocs(prev => ({
-                ...prev,
-                paymentReceiptDoc: { name: `${feeDetails.receiptNumber}-receipt.pdf`, size: 'Online', uploadedAt: new Date().toLocaleTimeString() }
-              }));
-
-              clearPaymentState();
-
-              // Auto-submit after successful payment
-              // Pass newPaymentData directly to avoid closure stale-state bug
-              try {
-                await submitApplicationInternal(newPaymentData, true);
-              } catch (submitErr) {
-                console.error('Application submission failed after payment', submitErr);
-                setErrorBanner('Payment succeeded but application submission failed: ' + extractErrorMessage(submitErr, 'Please try submitting again.'));
-                setApplicationSubmitting(false);
-              }
-            } else {
-              console.warn('⚠️ Verification did not complete:', verifyData);
-              const checkResult = await checkPaymentStatus();
-              if (checkResult) {
-                setApplicationSubmitting(false);
-                setShowPaymentChecker(false);
-                const recoveryPaymentData = {
-                  razorpayOrderId: response.razorpay_order_id,
-                  razorpayPaymentId: response.razorpay_payment_id,
-                  razorpaySignature: response.razorpay_signature,
-                };
-                setPaymentVerificationData(recoveryPaymentData);
-                try {
-                  await submitApplicationInternal(recoveryPaymentData);
-                } catch (submitErr) {
-                  console.error('Application submission failed after payment recovery', submitErr);
-                  setErrorBanner('Payment recovered but application submission failed: ' + extractErrorMessage(submitErr, 'Please try submitting again.'));
-                  setApplicationSubmitting(false);
-                }
-              } else {
-                setErrorBanner('Payment was processed but verification is pending. Please wait or contact support.');
-                setApplicationSubmitting(false);
-                setShowPaymentChecker(true);
-              }
-            }
-          } catch (verifyErr) {
-            console.error('❌ Verification failed', verifyErr);
-            const checkResult = await checkPaymentStatus();
-            if (checkResult) {
-              setApplicationSubmitting(false);
-              setShowPaymentChecker(false);
-              const recoveryPaymentData = {
-                razorpayOrderId: response.razorpay_order_id,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-              };
-              setPaymentVerificationData(recoveryPaymentData);
-              try {
-                await submitApplicationInternal(recoveryPaymentData);
-              } catch (submitErr) {
-                console.error('Application submission failed after payment recovery', submitErr);
-                setErrorBanner('Payment recovered but application submission failed: ' + extractErrorMessage(submitErr, 'Please try submitting again.'));
-                setApplicationSubmitting(false);
-              }
-              return;
-            }
-            setErrorBanner('Payment was processed but verification failed. Please contact support.');
-            setApplicationSubmitting(false);
-          } finally {
-            setApplicationSubmitting(false);
-          }
-        },
-        onDismiss: () => {
-          setApplicationSubmitting(false);
-          setShowPaymentChecker(true);
-          setErrorBanner('Payment window was closed. We are checking your payment status.');
-        },
-        onFailure: (error) => {
-          setApplicationSubmitting(false);
-          setShowPaymentChecker(true);
-          setErrorBanner(`Payment failed: ${error?.description || 'Transaction unsuccessful.'}`);
-        },
-      });
+      await bankTransferService.submit(btFormData);
+      await submitApplicationInternal(null, true);
     } catch (err) {
-      console.error('Payment initiation failed:', err);
-      setErrorBanner(err.parsedMessage || err.message || 'Payment processing failed. Please try again.');
+      console.error('Application & payment submission failed:', err);
+      setErrorBanner(extractErrorMessage(err, 'Failed to submit payment & application.'));
       setApplicationSubmitting(false);
     }
   };
@@ -2397,6 +2305,7 @@ const handleVerifyEmail = useCallback(async (tokenArg) => {
               handleWizardBack={handleWizardBack}
               handleApplicationSubmit={handleApplicationSubmit}
               applicationSubmitting={applicationSubmitting}
+              setBankTransferData={setBankTransferData}
             />
           </div>
         )}

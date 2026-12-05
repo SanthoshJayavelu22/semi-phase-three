@@ -1,5 +1,6 @@
 import { RefreshCw, CheckCircle2, UploadCloud, FileCheck, Trash2, Check, ShieldCheck } from 'lucide-react';
 import Toast from '../../../Components/Toast';
+import BankTransferPayment from '../../../Components/BankTransferPayment';
 import { useState, useEffect } from 'react';
 
 const Step4PaymentSubmit = ({
@@ -11,6 +12,7 @@ const Step4PaymentSubmit = ({
   setUploadProgress,
   paymentComplete,
   paymentDetails,
+  setBankTransferData,
 }) => {
 
   const [toast, setToast] = useState(null);
@@ -89,25 +91,15 @@ const Step4PaymentSubmit = ({
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
-          <div className="bg-gradient-to-br from-blue-50 via-white to-indigo-50 border border-blue-100/60 rounded-3xl p-6 sm:p-8 shadow-sm">
-            <div className="flex flex-col items-center text-center space-y-5">
-              <div className="p-4 bg-blue-600 text-white rounded-2xl shadow-lg shadow-blue-600/20">
-                <ShieldCheck className="w-8 h-8" />
-              </div>
-              <div>
-                <h4 className="text-base font-black text-gray-900">Secure Razorpay Payment</h4>
-                <p className="text-xs text-gray-500 mt-1 max-w-md">
-                  Click <strong>Submit Application</strong> below to proceed. Your fields will be validated first, then you will be redirected to Razorpay's secure checkout to complete the payment of ₹2,50,000 via UPI, Credit Card, Net Banking, or Wallet.
-                </p>
-              </div>
-              <div className="flex items-center gap-1.5 text-[10px] font-bold text-gray-400">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Secured by Razorpay
-              </div>
-            </div>
-          </div>
-        </div>
+        <BankTransferPayment
+          paymentType="institute_onboarding"
+          defaultAmount={250000}
+          embedded={true}
+          onChange={setBankTransferData}
+          title="Inspection Fee — Bank Transfer (NEFT / IMPS)"
+          subtitle="Transfer ₹2,50,000 to the SEMI bank account below, then enter your UTR details and upload the transaction screenshot before clicking Submit Application."
+          onError={(msg) => showError(msg)}
+        />
       )}
 
       {/* Authorized representative declaration card */}

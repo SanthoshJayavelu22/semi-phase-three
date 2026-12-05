@@ -86,13 +86,13 @@ export const getAccessToken = () => {
   try {
     if (typeof localStorage === 'undefined' || typeof window === 'undefined') return null;
     // Context-aware token selection to prevent 403s when switching portals
-    if (window.location.pathname.startsWith('/institute')) {
+    if (window.location.pathname.includes('/institute')) {
       return localStorage.getItem('semi_institute_token')
         || localStorage.getItem(TOKEN_KEYS.access)
         || localStorage.getItem('semi_token')
         || localStorage.getItem('token');
     }
-    if (window.location.pathname.startsWith('/academy')) {
+    if (window.location.pathname.includes('/academy')) {
       return localStorage.getItem('semi_board_token')
         || localStorage.getItem(TOKEN_KEYS.access)
         || localStorage.getItem('semi_token')
@@ -112,9 +112,9 @@ export const setTokens = (accessToken, refreshToken) => {
       localStorage.setItem('semi_token', accessToken);
       localStorage.setItem('token', accessToken);
       if (typeof window !== 'undefined') {
-        if (window.location.pathname.startsWith('/institute')) {
+        if (window.location.pathname.includes('/institute')) {
           localStorage.setItem('semi_institute_token', accessToken);
-        } else if (window.location.pathname.startsWith('/academy')) {
+        } else if (window.location.pathname.includes('/academy')) {
           localStorage.setItem('semi_board_token', accessToken);
         }
       }
@@ -168,9 +168,10 @@ const clearStoredSession = () => {
 // Hard-redirect to the correct portal login page
 export const redirectToLogin = () => {
   if (typeof window === 'undefined') return;
-  window.location.href = window.location.pathname.startsWith('/institute')
-    ? '/institute/login'
-    : '/academy/login';
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  const pathname = window.location.pathname;
+  const isInstitute = pathname.includes('/institute');
+  window.location.href = `${base}${isInstitute ? '/institute/login' : '/academy/login'}`;
 };
 
 // Request interceptor to automatically add Authorization header

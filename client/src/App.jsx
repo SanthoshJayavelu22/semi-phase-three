@@ -79,7 +79,7 @@ function App() {
   }
 
   return (
-    <BrowserRouter>
+  <BrowserRouter basename="/academics">
 
       <Routes>
 
